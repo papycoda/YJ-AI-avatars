@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "repositories": {
+    "wav2lip": {
+      "url": "https://github.com/Rudrabha/Wav2Lip.git",
+      "path": "Wav2Lip",
+      "commit": "b9759a3467cb1b7519f1a3b91f5a84cb4bc1ae4a"
+    },
+    "first_order_model": {
+      "url": "https://github.com/AliaksandrSiarohin/first-order-model.git",
+      "path": "first-order-model",
+      "commit": "3d152de07e51dcd00358475c0defbf8f85b2ab3e"
+    },
+    "first_order_demo_assets": {
+      "url": "https://github.com/graphemecluster/first-order-model-demo.git",
+      "path": "demo",
+      "commit": "88b418dd68f1e03587014eb4aa4db6a8cf7d3e9f"
+    },
+    "tortoise_tts": {
+      "url": "https://github.com/jnordberg/tortoise-tts.git",
+      "path": "external/tortoise-tts",
+      "commit": "5197904660a3d87ceae595ec6d4cd2f1c3a224b8"
+    }
+  },
+  "checkpoints": {
+    "wav2lip": {
+      "path": "Wav2Lip/checkpoints/wav2lip.pth",
+      "required": true,
+      "download": "manual; see the upstream Wav2Lip README and usage terms"
+    },
+    "s3fd": {
+      "path": "Wav2Lip/face_detection/detection/sfd/s3fd.pth",
+      "required": true,
+      "source": "https://www.adrianbulat.com/downloads/python-fan/s3fd-619a316812.pth"
+    },
+    "first_order_vox": {
+      "path": "first-order-model/vox-cpk.pth.tar",
+      "required": false,
+      "download": "manual or demo release; see the upstream First Order Motion README"
+    }
+  }
+}

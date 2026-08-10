@@ -128,3 +128,12 @@ dmypy.json
 # Pyre type checker
 .pyre/
 .vscode/settings.json
+
+# Local application data and model checkouts
+artifacts/
+data/
+external/
+static/pictures/.metadata/
+
+# Local tooling
+.ruff_cache/
