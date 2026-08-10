@@ -4,6 +4,9 @@ A configurable batch pipeline that turns text into synthesized speech and a lip-
 
 YJ AI Avatars integrates Tortoise TTS, First Order Motion Model, and Wav2Lip as explicit stages. The pipeline records input hashes, pinned repository revisions, commands, logs, and output hashes for each run. Research-model checkpoints and compatible GPU environments are still required; this repository does not present the legacy models as a one-command modern deployment.
 
+**Start here:** [`quickstart.md`](./quickstart.md) covers the runnable local API, the
+Docker/MongoDB path, and the additional requirements for model inference.
+
 ## Demo
 
 No final generated video is committed yet. That is deliberate: the repository does not contain a clearly licensed, consent-safe set of voice and likeness inputs from which to publish one.
