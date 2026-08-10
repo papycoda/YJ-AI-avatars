@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Prepare and manage source images for YJ AI Avatars.">
+    <title>YJ Avatar Studio</title>
+    <link rel="stylesheet" href="/ui/app.css">
+    <script src="/ui/app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="YJ Avatar Studio home">
+        <span class="brand-mark" aria-hidden="true">YJ</span>
+        <span><strong>Avatar Studio</strong><small>Prepare your source image</small></span>
+      </a>
+      <a class="api-link" href="/docs">API docs</a>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">YJ AI AVATARS</p>
+          <h1>Make an avatar image<br><span>ready for animation.</span></h1>
+          <p class="hero-copy">Upload a portrait, frame it the way you want, and save a clean PNG for your avatar workflow. Your images stay in the storage you configured.</p>
+        </div>
+        <div class="pipeline-note">
+          <span class="note-icon" aria-hidden="true">i</span>
+          <p><strong>What this screen does</strong><br>It prepares source images. Talking-video generation remains a separate GPU batch pipeline and is not run in this browser.</p>
+        </div>
+      </section>
+
+      <section class="studio" aria-labelledby="studio-title">
+        <div class="editor-panel">
+          <div class="section-heading">
+            <div><p class="step">STEP 1</p><h2 id="studio-title">Choose a portrait</h2></div>
+            <div class="heading-actions">
+              <button id="change-button" class="text-button is-hidden" type="button">Choose another</button>
+              <button id="reset-button" class="text-button is-hidden" type="button">Reset edits</button>
+            </div>
+          </div>
+
+          <label id="drop-zone" class="drop-zone" for="image-input">
+            <input id="image-input" type="file" accept="image/jpeg,image/png">
+            <span class="upload-symbol" aria-hidden="true">+</span>
+            <strong>Drop a photo here or choose a file</strong>
+            <small>JPEG or PNG · portrait photos work best</small>
+          </label>
+
+          <div id="canvas-wrap" class="canvas-wrap is-hidden">
+            <canvas id="avatar-canvas" width="720" height="720" aria-label="Avatar preview"></canvas>
+            <span class="face-guide" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <aside class="controls-panel" aria-labelledby="customize-title">
+          <div class="section-heading compact">
+            <div><p class="step">STEP 2</p><h2 id="customize-title">Make it yours</h2></div>
+          </div>
+
+          <fieldset id="editor-controls" disabled>
+            <label><span>Framing</span><select id="fit-mode"><option value="cover">Fill the frame</option><option value="contain">Show the whole image</option></select></label>
+            <label><span>Zoom <output id="zoom-value">100%</output></span><input id="zoom" type="range" min="70" max="220" value="100"></label>
+            <label><span>Move left or right</span><input id="position-x" type="range" min="-100" max="100" value="0"></label>
+            <label><span>Move up or down</span><input id="position-y" type="range" min="-100" max="100" value="0"></label>
+            <div class="control-row">
+              <label><span>Background</span><input id="background" type="color" value="#dbeafe"></label>
+              <button id="rotate-button" class="secondary-button" type="button">Rotate 90°</button>
+            </div>
+            <label><span>Avatar name</span><span class="filename-field"><input id="avatar-name" type="text" maxlength="118" placeholder="my-avatar"><span>.png</span></span></label>
+            <button id="save-button" class="primary-button" type="button">Save avatar</button>
+          </fieldset>
+          <p id="status-message" class="status" role="status" aria-live="polite"></p>
+        </aside>
+      </section>
+
+      <section class="library" aria-labelledby="library-title">
+        <div class="section-heading">
+          <div><p class="step">YOUR COLLECTION</p><h2 id="library-title">Saved avatars</h2></div>
+          <button id="refresh-button" class="text-button" type="button">Refresh</button>
+        </div>
+        <div id="avatar-grid" class="avatar-grid"></div>
+        <div id="empty-state" class="empty-state"><span aria-hidden="true">◇</span><p>Your saved avatars will appear here.</p></div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Use only images and likenesses you have permission to process.</p>
+      <a href="https://github.com/papycoda/YJ-AI-avatars">View source</a>
+    </footer>
+  </body>
+</html>

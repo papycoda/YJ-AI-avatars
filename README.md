@@ -1,11 +1,11 @@
 # YJ AI Avatars
 
-A configurable batch pipeline that turns text into synthesized speech and a lip-synced avatar video, with optional source-image animation and a separate async FastAPI media API.
+A browser-based source-image studio and configurable batch pipeline for synthesized speech, optional avatar animation, and lip-synced video, backed by an async FastAPI media API.
 
 YJ AI Avatars integrates Tortoise TTS, First Order Motion Model, and Wav2Lip as explicit stages. The pipeline records input hashes, pinned repository revisions, commands, logs, and output hashes for each run. Research-model checkpoints and compatible GPU environments are still required; this repository does not present the legacy models as a one-command modern deployment.
 
-**Start here:** [`quickstart.md`](./quickstart.md) covers the runnable local API, the
-Docker/MongoDB path, and the additional requirements for model inference.
+**Want to try it?** Follow the [`quickstart.md`](./quickstart.md) to launch the browser
+interface, upload a portrait, customise its framing, and manage saved avatar images.
 
 ## Demo
 
@@ -43,7 +43,7 @@ flowchart TD
     select --> wav2lip
     wav2lip --> result["result.mp4 + manifest.json"]
 
-    client["HTTP client"] --> api["FastAPI picture API"]
+    client["Browser studio / API client"] --> api["FastAPI picture API"]
     api --> filesystem["Filesystem store"]
     api --> mongodb["MongoDB via PyMongo Async"]
 ```
@@ -98,10 +98,15 @@ The project originally used Motor. It was migrated to [`pymongo.AsyncMongoClient
 
 Uploads use safe filenames, a configurable byte limit, declared MIME checks, and Pillow byte-level verification. Writes are atomic in filesystem mode. CORS origins are explicit and environment-configurable rather than wildcarded.
 
+The root URL serves a dependency-free avatar studio for uploading, framing, rotating,
+previewing, downloading, and deleting source images. The UI calls the same documented
+picture endpoints and does not expose unimplemented model-generation controls.
+
 ### API
 
 | Method | Path | Behavior |
 | --- | --- | --- |
+| `GET` | `/` | Opens the browser-based avatar image studio. |
 | `GET` | `/health` | Checks the configured storage backend and returns 503 when unavailable. |
 | `POST` | `/pictures/` | Validates and creates a JPEG or PNG; returns metadata or 409 if it exists. |
 | `GET` | `/pictures/` | Lists stored image metadata. |
@@ -117,6 +122,7 @@ There are intentionally no TTS, animation, lip-sync, or job endpoints until a re
 | --- | --- |
 | Python 3.11 | API, pipeline orchestration, validation, and manifests |
 | FastAPI / Pydantic | Typed media API, uploads, OpenAPI, and configuration |
+| HTML / CSS / Canvas API | Browser-based portrait framing and image management |
 | PyMongo Async / MongoDB | Non-blocking image and metadata persistence |
 | Tortoise TTS / PyTorch / Torchaudio | Reference-conditioned speech generation and WAV output |
 | First Order Motion Model | Source-image animation from driving motion |

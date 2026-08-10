@@ -10,6 +10,7 @@ RUN adduser --disabled-password --gecos "" appuser
 COPY pyproject.toml README.md LICENSE ./
 COPY config.py database.py main.py model.py runner.py ./
 COPY pipeline ./pipeline
+COPY static/app ./static/app
 
 RUN python -m pip install --no-cache-dir . \
     && mkdir -p /app/static/pictures /app/artifacts \

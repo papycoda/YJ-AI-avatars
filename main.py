@@ -2,10 +2,13 @@ import io
 import re
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, File, HTTPException, Request, Response, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from PIL import Image, UnidentifiedImageError
 
 from config import Settings, get_settings
@@ -27,6 +30,8 @@ FORMAT_CONTENT_TYPES = {
     "JPEG": "image/jpeg",
     "PNG": "image/png",
 }
+PROJECT_ROOT = Path(__file__).resolve().parent
+UI_ROOT = PROJECT_ROOT / "static" / "app"
 
 
 def validate_filename(filename: str) -> str:
@@ -123,9 +128,14 @@ def create_app(
         allow_methods=["GET", "POST", "PUT", "DELETE"],
         allow_headers=["Content-Type"],
     )
+    application.mount("/ui", StaticFiles(directory=UI_ROOT), name="ui")
 
     def get_store(request: Request) -> AvatarStore:
         return request.app.state.avatar_store
+
+    @application.get("/", include_in_schema=False)
+    async def avatar_studio() -> FileResponse:
+        return FileResponse(UI_ROOT / "index.html")
 
     @application.get("/health", response_model=HealthResponse)
     async def health(store: Annotated[AvatarStore, Depends(get_store)]) -> HealthResponse:

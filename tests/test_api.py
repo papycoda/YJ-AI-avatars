@@ -111,3 +111,13 @@ def test_health_reports_configured_backend(tmp_path):
         response = client.get("/health")
         assert response.status_code == 200
         assert response.json() == {"status": "ok", "storage_backend": "filesystem"}
+
+
+def test_avatar_studio_and_assets_are_served(tmp_path):
+    with build_client(tmp_path) as client:
+        response = client.get("/")
+        assert response.status_code == 200
+        assert "YJ Avatar Studio" in response.text
+        assert 'src="/ui/app.js"' in response.text
+        assert client.get("/ui/app.css").status_code == 200
+        assert client.get("/ui/app.js").status_code == 200
