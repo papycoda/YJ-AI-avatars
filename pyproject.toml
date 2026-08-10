@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yj-ai-avatars"
+version = "0.2.0"
+description = "Experimental speech, animation, and lip-sync pipeline with a FastAPI media backend"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+license = { file = "LICENSE" }
+dependencies = [
+    "fastapi==0.115.14",
+    "pillow==11.2.1",
+    "pydantic-settings==2.10.1",
+    "pymongo==4.13.2",
+    "python-multipart==0.0.20",
+    "uvicorn[standard]==0.34.3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "httpx==0.28.1",
+    "pytest==8.4.1",
+    "pytest-asyncio==1.0.0",
+    "ruff==0.12.1",
+]
+
+[project.scripts]
+yj-avatar-pipeline = "runner:main"
+
+[tool.setuptools]
+py-modules = ["config", "database", "main", "model", "runner"]
+
+[tool.setuptools.packages.find]
+include = ["pipeline*"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
+
+[tool.ruff]
+exclude = ["*.ipynb", "Wav2Lip", "demo", "external", "first-order-model"]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC"]

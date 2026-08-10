@@ -1,0 +1,14 @@
+.git
+.github
+.pytest_cache
+.ruff_cache
+.venv
+__pycache__
+*.ipynb
+artifacts
+data
+demo
+external
+first-order-model
+Wav2Lip
+tests

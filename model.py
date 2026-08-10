@@ -1,14 +1,23 @@
-from pydantic import BaseModel
 from datetime import datetime
-from fastapi import Depends, HTTPException, status, APIRouter, Response, File, UploadFile
-from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
-import os
 
-router = APIRouter()
-
-class Avatar(BaseModel):
-    file: UploadFile
+from pydantic import BaseModel, ConfigDict, Field
 
 
+class AvatarMetadata(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    filename: str
+    content_type: str
+    size_bytes: int = Field(ge=0)
+    sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    created_at: datetime
+    updated_at: datetime
 
 
+class AvatarList(BaseModel):
+    items: list[AvatarMetadata]
+
+
+class HealthResponse(BaseModel):
+    status: str
+    storage_backend: str

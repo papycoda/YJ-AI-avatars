@@ -1,56 +1,100 @@
-import time
-import requests
-from IPython.core.getipython import get_ipython
+import argparse
+from pathlib import Path
 
-# Define a function to execute a cell in a Jupyter notebook by index
-def run_cell(nb, cell_index):
-    # Construct the URL to access the notebook
-    url = f"http://localhost:8888/api/contents/{nb}"
-    headers = {"Content-Type": "application/json"}
-    # Get the notebook content from the URL
-    response = requests.get(url, headers=headers)
-    nb = response.json()
-    cells = nb["content"]["cells"]
-    # Get the code cell by index
-    code_cell = cells[cell_index]
-    # Create the payload to execute the code cell
-    payload = {"cell_index": cell_index, "code": code_cell["source"]}
-    # Execute the code cell
-    response = requests.post(f"{url}/cells/{cell_index}/execute", headers=headers, json=payload)
-    # Return the response in JSON format
-    return response.json()
+from pipeline import PipelineConfig, PipelineError, PipelineRunner
 
-# Define a function to execute cells in a Jupyter notebook
-def run_notebook(nb_name, cells):
-    # Loop through each cell index
-    for i, cell in enumerate(cells):
-        # Execute the cell and get the result
-        result = run_cell(nb_name, i)
-        # Check if the cell has outputs
-        if "outputs" in result:
-            # Print the outputs
-            for output in result["outputs"]:
-                print(output["text"])
-        else:
-            # If the cell doesn't have outputs, print the traceback
-            print(result["traceback"])
-        # Wait for 5 seconds between each cell execution
-        time.sleep(5)
 
-# Get the IPython instance
-ipython = get_ipython()
-# Load the TensorBoard extension
-ipython.magic("%load_ext tensorboard")
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Run Tortoise TTS, optional First Order Motion, and Wav2Lip as one batch"
+    )
+    text_group = parser.add_mutually_exclusive_group(required=True)
+    text_group.add_argument("--text")
+    text_group.add_argument("--text-file", type=Path)
 
-# Define the names of the two notebooks
-nb1 = "Notebook_1.ipynb"
-nb2 = "Notebook_2.ipynb"
+    video_group = parser.add_mutually_exclusive_group(required=True)
+    video_group.add_argument("--face-video", type=Path)
+    video_group.add_argument("--source-image", type=Path)
+    parser.add_argument("--driving-video", type=Path)
 
-# Define the cell indices to execute in each notebook
-cells1 = [0, 1, 2]
-cells2 = [0, 1, 2]
+    parser.add_argument("--reference-audio", type=Path, action="append", default=[])
+    parser.add_argument("--voice", default="train_dotrice")
+    parser.add_argument(
+        "--preset",
+        choices=["ultra_fast", "fast", "standard", "high_quality"],
+        default="fast",
+    )
+    parser.add_argument("--artifact-root", type=Path, default=Path("artifacts"))
+    parser.add_argument("--run-id")
 
-# Run the first notebook
-run_notebook(nb1, cells1)
-# Run the second notebook
-run_notebook(nb2, cells2)
+    parser.add_argument("--tortoise-repo", type=Path, default=Path("external/tortoise-tts"))
+    parser.add_argument("--wav2lip-repo", type=Path, default=Path("Wav2Lip"))
+    parser.add_argument("--first-order-repo", type=Path, default=Path("first-order-model"))
+    parser.add_argument(
+        "--wav2lip-checkpoint",
+        type=Path,
+        default=Path("Wav2Lip/checkpoints/wav2lip.pth"),
+    )
+    parser.add_argument("--fomm-checkpoint", type=Path)
+    parser.add_argument(
+        "--fomm-config",
+        type=Path,
+        default=Path("first-order-model/config/vox-256.yaml"),
+    )
+    parser.add_argument("--tts-python", default="python")
+    parser.add_argument("--fomm-python", default="python")
+    parser.add_argument("--wav2lip-python", default="python")
+    parser.add_argument("--fomm-cpu", action="store_true")
+    parser.add_argument("--wav2lip-pads", type=int, nargs=4, default=(0, 10, 0, 0))
+    parser.add_argument("--wav2lip-resize-factor", type=int, default=1)
+    parser.add_argument("--wav2lip-nosmooth", action="store_true")
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Validate inputs and write the exact stage plan without running the models",
+    )
+    return parser
+
+
+def main() -> int:
+    args = build_parser().parse_args()
+    if args.text_file:
+        text = args.text_file.read_text(encoding="utf-8")
+    else:
+        text = args.text
+
+    config = PipelineConfig(
+        text=text,
+        artifact_root=args.artifact_root,
+        run_id=args.run_id,
+        face_video=args.face_video,
+        source_image=args.source_image,
+        driving_video=args.driving_video,
+        reference_audio=tuple(args.reference_audio),
+        voice=args.voice,
+        preset=args.preset,
+        tortoise_repo=args.tortoise_repo,
+        wav2lip_repo=args.wav2lip_repo,
+        first_order_repo=args.first_order_repo,
+        wav2lip_checkpoint=args.wav2lip_checkpoint,
+        fomm_checkpoint=args.fomm_checkpoint,
+        fomm_config=args.fomm_config,
+        tts_python=args.tts_python,
+        fomm_python=args.fomm_python,
+        wav2lip_python=args.wav2lip_python,
+        fomm_cpu=args.fomm_cpu,
+        wav2lip_pads=tuple(args.wav2lip_pads),
+        wav2lip_resize_factor=args.wav2lip_resize_factor,
+        wav2lip_nosmooth=args.wav2lip_nosmooth,
+        dry_run=args.dry_run,
+    )
+    try:
+        result = PipelineRunner(config).run()
+    except PipelineError as exc:
+        raise SystemExit(f"Pipeline error: {exc}") from exc
+    print(result)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

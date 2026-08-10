@@ -1,12 +1,44 @@
-version: '3'
 services:
-  mongo:
-    image: mongo:latest
-    container_name: mongo
-    restart: always
-    volumes:
-      - ./data:/data/db
+  api:
+    build: .
+    environment:
+      YJ_STORAGE_BACKEND: mongodb
+      YJ_MONGO_URL: mongodb://mongo:27017
+      YJ_MONGO_DATABASE: avatardb
+      YJ_CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
     ports:
-      - 27017:27017
+      - "8000:8000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"
+      interval: 10s
+      timeout: 3s
+      retries: 5
     networks:
-      - mongo
+      - avatar-network
+
+  mongo:
+    image: mongo:7.0.14
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - avatar-network
+
+volumes:
+  mongo-data:
+
+networks:
+  avatar-network:
+    driver: bridge
